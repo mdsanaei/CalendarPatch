@@ -2,7 +2,7 @@
 
 An unofficial Chrome extension (Manifest V3) that makes the Jalali (Solar Hijri, Persian) calendar the main calendar of Google Calendar on the web (`calendar.google.com`), with the lunar Hijri calendar as Iran officially gives it and Gregorian alongside. The full guide is in Persian in [README.md](README.md).
 
-Your events stay in your Google account. The extension reads only dates (from the page address and the day elements), never event content; it makes no network requests and needs no account, API key or server. Its only permission is `storage`, for your settings.
+Your events stay in your Google account. The extension reads only dates (from the page address and the day elements), never event content, and sends none of your data anywhere; it needs no account, API key or server. Its only network request is a once-a-day check on GitHub for a newer release, which carries no user data. Its only permission is `storage`, for your settings.
 
 ## Features
 
