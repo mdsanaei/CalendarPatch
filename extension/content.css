@@ -1,0 +1,111 @@
+/* CalendarPatch styles. Colours are translucent so they read on both Google's light and dark themes. */
+.cp-ui { --cp-accent: #1a73e8; --cp-red: #d93025; --cp-muted: rgba(127,127,127,.95); --cp-line: rgba(127,127,127,.35); --cp-bg: #fff; --cp-fg: #202124; font-family: Vazirmatn, "Segoe UI", Tahoma, sans-serif; }
+@media (prefers-color-scheme: dark) { .cp-ui { --cp-accent: #8ab4f8; --cp-red: #f28b82; --cp-bg: #2d2e31; --cp-fg: #e8eaed; } }
+
+/* 2. Day numbers. Google's element keeps its Gregorian number; ::before writes the Jalali day (data-cp-j) and ::after the lunar day (data-cp-h).
+   The main calendar's number is large and first (flex order), the other two small. The lunar number is green so it is not taken for the Jalali one. */
+.cp-num { width: auto !important; min-width: 0 !important; padding: 0 5px !important; border-radius: 12px !important; display: inline-flex !important; align-items: baseline !important; gap: 3px; white-space: nowrap !important; }
+.cp-num::before, .cp-num::after { font-family: Vazirmatn, "Segoe UI", Tahoma, sans-serif; direction: rtl; unicode-bidi: isolate; font-size: 10px; font-weight: 400; color: inherit; }
+.cp-num::before { content: attr(data-cp-j); }
+.cp-num::after { content: attr(data-cp-h); color: #1e8e3e; }
+.cp-today .cp-num::after, .cp-num[aria-current]::after { color: inherit; }
+html.cp-m-jalali .cp-num, html.cp-m-hijri .cp-num { font-size: 10px !important; }
+html.cp-m-jalali .cp-num::before { font-size: 14px; font-weight: 500; order: -1; }
+html.cp-m-hijri .cp-num::after { font-size: 14px; font-weight: 500; order: -1; color: inherit; }
+html.cp-m-gregorian .cp-num::before { order: 1; opacity: .85; }
+html.cp-m-gregorian .cp-num::after { order: 2; }
+html.cp-m-jalali .cp-fri:not(.cp-today) .cp-num::before, html.cp-m-jalali .cp-hol:not(.cp-today) .cp-num::before,
+html.cp-m-hijri .cp-fri:not(.cp-today) .cp-num::after, html.cp-m-hijri .cp-hol:not(.cp-today) .cp-num::after,
+html.cp-m-gregorian .cp-fri:not(.cp-today) .cp-num, html.cp-m-gregorian .cp-hol:not(.cp-today) .cp-num { color: #d93025; }
+html.cp-m-jalali .cp-jstart .cp-num::before, html.cp-m-hijri .cp-jstart .cp-num::after { font-weight: 700; }
+
+/* Weekday names in Google's grid: Persian in Jalali and lunar modes, Google's own in Gregorian mode. Friday is red, like its number. */
+html.cp-m-jalali .cp-wd, html.cp-m-hijri .cp-wd { font-size: 0 !important; letter-spacing: 0 !important; }
+html.cp-m-jalali .cp-wd::before, html.cp-m-hijri .cp-wd::before { content: attr(data-cp-wd); font-family: Vazirmatn, "Segoe UI", Tahoma, sans-serif; font-size: 12px; font-weight: 500; letter-spacing: normal; text-transform: none; direction: rtl; unicode-bidi: isolate; }
+html.cp-m-jalali .cp-wd-fri::before, html.cp-m-hijri .cp-wd-fri::before { color: #d93025; }
+
+/* 1. Title: the main calendar's title large before Google's own (none in Gregorian mode), the other calendars small after it. */
+.cp-title { white-space: nowrap !important; }
+html.cp-m-jalali .cp-title, html.cp-m-hijri .cp-title { font-size: 12px !important; }
+.cp-title::before, .cp-title::after { font-family: Vazirmatn, "Segoe UI", Tahoma, sans-serif; direction: rtl; unicode-bidi: isolate; color: inherit; margin: 0 10px; }
+.cp-title::before { content: attr(data-cp-a); font-size: 22px; }
+.cp-title::after { content: attr(data-cp-b); font-size: 12px; opacity: .8; }
+html.cp-m-gregorian .cp-title::before { content: none; }
+html.cp-m-gregorian .cp-title::after { font-size: 13px; }
+
+/* 3 and 5. Month boundary, the other Jalali month, Fridays and holidays. */
+.cp-jstart { box-shadow: inset 3px 0 0 #1a73e8 !important; }
+[dir="rtl"] .cp-jstart, .cp-jstart:dir(rtl) { box-shadow: inset -3px 0 0 #1a73e8 !important; }
+.cp-other { background-color: rgba(127,127,127,.09) !important; }
+.cp-fri, .cp-hol { background-color: rgba(217,48,37,.07) !important; }
+.cp-other.cp-fri, .cp-other.cp-hol { background-color: rgba(217,48,37,.12) !important; }
+/* In week and day views the element that carries the day key is Google's round day button (diagnostics of 2026-11-21): the boundary line drew a crescent on it
+   and the tint a pink disc. The column below already carries both, so the button keeps only the red number. */
+button.cp-jstart, [role="button"].cp-jstart { box-shadow: none !important; }
+button.cp-fri, button.cp-hol, [role="button"].cp-fri, [role="button"].cp-hol { background-color: transparent !important; }
+
+.cp-hide { display: none !important; }
+/* Google's own «Alternate calendar» numbers and labels, which repeat the Jalali date we already write. */
+.cp-alt { display: none !important; }
+
+/* 4. Jalali month grid: side bar and date picker. */
+.cp-mini { direction: rtl; color: CanvasText; padding: 6px 8px 10px; font-size: 12px; user-select: none; }
+.cp-mini-head { display: flex; align-items: center; gap: 4px; margin-bottom: 4px; }
+.cp-mini-title { flex: 1; font-weight: 600; font-size: 13px; padding-inline-start: 4px; }
+.cp-mini button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; border-radius: 50%; }
+.cp-mini-navs { display: flex; gap: 2px; }
+.cp-mini-nav { width: 28px; height: 28px; font-size: 20px !important; line-height: 1; }
+.cp-mini-nav:hover, .cp-mini-day:hover, .cp-mini-todaybtn:hover { background: rgba(127,127,127,.18) !important; }
+.cp-mini-todaybtn { border-radius: 12px !important; padding: 2px 8px !important; border: 1px solid var(--cp-line) !important; font-size: 11px !important; }
+.cp-mini-sub { font-size: 10.5px; color: var(--cp-muted); margin: -2px 0 3px; padding: 0 34px; unicode-bidi: plaintext; text-align: right; }
+.cp-mini-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; text-align: center; }
+.cp-mini-wd { font-size: 10px; color: var(--cp-muted); padding: 2px 0; }
+.cp-mini-day { height: 26px; width: 26px; margin: auto; font-size: 11.5px !important; }
+.cp-red { color: var(--cp-red) !important; }
+.cp-mini-today { background: var(--cp-accent) !important; color: #fff !important; }
+.cp-mini-sel:not(.cp-mini-today) { background: rgba(26,115,232,.18) !important; }
+
+/* The side calendar's wrapper; in Gregorian mode only our grid is hidden and Google's own comes back. */
+.cp-side-wrap { padding-top: 4px; }
+.cp-side-wrap.cp-greg .cp-mini { display: none; }
+.cp-side-wrap.cp-greg:not(:has(.cp-modes)) { display: none; }
+
+/* The switch of the main calendar, in the top bar beside the title: each button names its calendar and today's date in it. */
+.cp-modes { display: inline-flex; flex: none; align-self: center; margin: 0 12px; border: 1px solid var(--cp-line); border-radius: 18px; overflow: hidden; color: inherit; background: transparent; }
+.cp-modes button { font: inherit; color: inherit; background: none; border: 0; margin: 0; padding: 3px 12px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.3; min-width: 66px; }
+.cp-modes button + button { border-inline-start: 1px solid var(--cp-line); }
+.cp-modes button:hover { background: rgba(127,127,127,.12); }
+.cp-modes button[aria-pressed="true"] { background: rgba(26,115,232,.16); color: var(--cp-accent); }
+.cp-mode-name { font-size: 13px; font-weight: 600; }
+.cp-mode-today { font-size: 10.5px; opacity: .75; white-space: nowrap; }
+.cp-modes-side { display: flex; margin: 0 8px 6px; }
+.cp-modes-side button { flex: 1; min-width: 0; padding: 3px 4px; }
+
+/* 6. Jalali notes in the event window and the editor. */
+.cp-jnote { color: var(--cp-accent); font-size: .92em; white-space: nowrap; unicode-bidi: isolate; }
+/* The main calendar's date first, the two others in brackets. */
+.cp-gwrap { unicode-bidi: isolate; }
+.cp-jt, .cp-ht { unicode-bidi: isolate; color: inherit; }
+.cp-ui.cp-first { font-weight: 500; }
+.cp-second { opacity: .8; }
+.cp-pickbtn { font: 12px Vazirmatn, "Segoe UI", Tahoma, sans-serif; margin-inline-start: 6px; padding: 3px 8px; border: 1px solid var(--cp-line); border-radius: 12px; background: transparent; color: var(--cp-accent); cursor: pointer; white-space: nowrap; vertical-align: middle; }
+.cp-pickbtn:hover { background: rgba(26,115,232,.1); }
+.cp-popover { position: fixed; z-index: 2147483000; width: 240px; background: var(--cp-bg); color: var(--cp-fg); border-radius: 10px; box-shadow: 0 4px 20px rgba(0,0,0,.28); }
+.cp-popover .cp-mini { color: var(--cp-fg); }
+/* Google's own Gregorian date popup while ours stands in its place (Jalali and lunar modes). It stays in the page, so Google's focus handling is untouched. */
+.cp-gpick { visibility: hidden !important; }
+/* Our picker sits inside that hidden popup, so Google counts a press on it as a press inside its dialog. */
+.cp-gpick .cp-popover { visibility: visible !important; }
+
+/* 9 and 10. The «go to date» and «quick event» boxes. */
+.cp-shade { position: fixed; inset: 0; z-index: 2147482999; background: rgba(0,0,0,.25); }
+.cp-pal { position: fixed; z-index: 2147483000; top: 14vh; left: 50%; transform: translateX(-50%); width: min(560px, calc(100vw - 32px)); background: var(--cp-bg); color: var(--cp-fg); border-radius: 12px; box-shadow: 0 8px 32px rgba(0,0,0,.35); padding: 14px 16px 12px; direction: rtl; }
+.cp-pal-title { font-size: 13px; color: var(--cp-muted); margin-bottom: 8px; }
+.cp-pal-input { width: 100%; box-sizing: border-box; font: 16px Vazirmatn, "Segoe UI", Tahoma, sans-serif; padding: 10px 12px; border: 1px solid var(--cp-line); border-radius: 8px; background: transparent; color: inherit; outline: none; }
+.cp-pal-input:focus { border-color: var(--cp-accent); }
+.cp-pal-preview { min-height: 22px; margin-top: 10px; font-size: 14px; color: var(--cp-accent); }
+.cp-pal-preview.cp-bad { color: var(--cp-red); }
+.cp-pal-hint { margin-top: 6px; font-size: 11px; color: var(--cp-muted); }
+
+.cp-toast { position: fixed; z-index: 2147483001; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; background: #323232; color: #fff; padding: 10px 16px; border-radius: 8px; font-size: 13px; max-width: min(640px, calc(100vw - 32px)); direction: rtl; }
+.cp-toast.cp-show { opacity: 1; transform: translateX(-50%); }

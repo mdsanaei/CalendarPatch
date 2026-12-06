@@ -1,0 +1,21 @@
+# Editors and assistants
+.obsidian/
+.claude/
+.vscode/
+.idea/
+
+# Local working notes, never published
+CLAUDE.md
+jalali-calendar-design.md
+Pasted image *.png
+*.offline.html
+offline-artifacts/
+
+# Diagnostics files and build output
+*-diag-*.txt
+node_modules/
+__pycache__/
+*.log
+*.crx
+*.pem
+*.zip

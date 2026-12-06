@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mock Google Calendar — CalendarPatch test</title>
+<!-- A hand-built stand-in for Google Calendar's page, filled with invented events. Its structure is a guess at the real one, corrected from the owner's screenshot of 2026-11-21: the header has no role, the week title reads «November 2026» or «Nov – Dec 2026», and the side calendar has no grid roles and a week-number column. Correct it further from the masked diagnostics file. -->
+<link rel="stylesheet" href="/extension/content.css">
+<style>
+  body { margin: 0; font: 14px Roboto, Arial, sans-serif; color: #3c4043; }
+  header { display: flex; align-items: center; gap: 16px; height: 64px; padding: 0 16px; border-bottom: 1px solid #dadce0; }
+  header .logo { font-size: 20px; color: #5f6368; width: 220px; }
+  header .nav button { border: 1px solid #dadce0; background: #fff; border-radius: 4px; padding: 6px 12px; cursor: pointer; }
+  .title-wrap .t { font-size: 22px; color: #3c4043; }
+  .wrap { display: flex; height: calc(100vh - 65px); }
+  #drawer { width: 256px; padding: 8px 8px; border-inline-end: 1px solid #eee; }
+  .mini-head { display: flex; justify-content: space-between; padding: 8px 6px; font-weight: 500; }
+  .mini-grid { display: grid; grid-template-columns: repeat(8, 1fr); text-align: center; font-size: 10px; }
+  .mini-table { width: 100%; border-collapse: collapse; text-align: center; font-size: 10px; }
+  .mini-table td, .mini-table th { padding: 5px 0; font-weight: 400; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .dn .alt { display: block; font-size: 12px; color: #70757a; line-height: 14px; }
+  .dn .g { line-height: 30px; }
+  .sub { font-size: 11px; color: #70757a; }
+  .gut { font-size: 10px; color: #70757a; padding: 2px 6px; }
+  .mini-grid .wn { color: #9aa0a6; }
+  .create { display: inline-block; margin: 4px 0 12px; padding: 12px 20px; border-radius: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+  .mini-grid span { padding: 6px 0; }
+  .mycals { margin-top: 16px; height: 300px; color: #5f6368; }
+  main { flex: 1; display: flex; flex-direction: column; }
+  .mgrid { flex: 1; display: grid; grid-template-columns: repeat(7, 1fr); grid-auto-rows: 1fr; border-top: 1px solid #dadce0; }
+  .mcell { border-inline-end: 1px solid #dadce0; border-bottom: 1px solid #dadce0; padding: 4px; overflow: hidden; }
+  .mcell h2 { margin: 0; text-align: center; font-size: 12px; font-weight: 500; }
+  .mcell h2 .dn { display: inline-block; width: 24px; height: 24px; line-height: 24px; border-radius: 50%; }
+  .mcell.today h2 .dn { background: #1a73e8; color: #fff; }
+  .chip { display: block; font-size: 12px; background: #039be5; color: #fff; border-radius: 4px; padding: 1px 4px; margin: 2px 0; cursor: pointer; }
+  .wk { display: grid; grid-template-columns: repeat(7, 1fr); }
+  .wk-h { text-align: center; padding: 8px 0; border-bottom: 1px solid #dadce0; }
+  .wk-h .wd { font-size: 11px; color: #70757a; }
+  .wk-h h2 { margin: 4px 0 0; font-size: 26px; font-weight: 400; }
+  .wk-h h2 .dn { display: inline-block; width: 46px; height: 46px; border-radius: 50%; border: 0; background: none; font: inherit; font-size: 20px; padding: 0; }
+  .wk-col { height: 500px; border-inline-end: 1px solid #dadce0; }
+  [role="dialog"] { position: fixed; top: 120px; left: 40%; width: 420px; background: #fff; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.3); padding: 16px 20px; }
+  [role="dialog"] .row { margin: 6px 0; }
+  .edit { padding: 24px; }
+  .edit input { font-size: 14px; padding: 6px 8px; width: 130px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Calendar</div>
+  <div class="nav"><button id="today">Today</button> <button id="prev">‹</button> <button id="next">›</button></div>
+  <div class="title-wrap"><div class="t" id="title"></div><div class="sub" id="altsub"></div></div>
+  <div style="flex:1"></div>
+  <select id="viewsel"><option>day</option><option>week</option><option>month</option></select>
+</header>
+<div class="wrap">
+  <div id="drawer" role="complementary">
+    <div class="create">+ Create</div>
+    <div class="mini-block"><h2 class="sr">Date navigator</h2><div class="mini-head"><span id="mini-title"></span><span><button>‹</button><button>›</button></span></div><table class="mini-table" role="grid"><thead><tr><th><span class="sr">Week number</span></th><th>S<span class="sr">Sunday</span></th><th>M<span class="sr">Monday</span></th><th>T<span class="sr">Tuesday</span></th><th>W<span class="sr">Wednesday</span></th><th>T<span class="sr">Thursday</span></th><th>F<span class="sr">Friday</span></th><th>S<span class="sr">Saturday</span></th></tr></thead><tbody id="mini"></tbody></table></div>
+    <div class="mycals">My calendars<br>Holidays in Iran</div>
+  </div>
+  <main role="main" id="main"></main>
+</div>
+<script>
+  // Invented events, keyed by Gregorian date.
+  const EVENTS = { '2026-11-19': ['10am Team sync'], '2026-11-10': ['Dentist'], '2026-11-22': ['Room 101 cleanup', '3pm Call'], '2026-12-01': ['Trip'] };
+  const MN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const MS = MN.map((m) => m.slice(0, 3));
+  const WD = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const PD = new Intl.DateTimeFormat('en-u-ca-persian-nu-latn', { day: 'numeric', timeZone: 'UTC' });
+  const PM = new Intl.DateTimeFormat('en-u-ca-persian-nu-latn', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+  const key = (y, m, d) => (y - 1970) * 512 + m * 32 + d;
+  const iso = (dt) => dt.toISOString().slice(0, 10);
+  const U = (y, m, d) => new Date(Date.UTC(y, m - 1, d));
+  function route() {
+    const m = location.pathname.match(/\/r(?:\/(\w+))?(?:\/(\d{4})\/(\d+)\/(\d+))?/);
+    const now = new Date();
+    if (!m) return { type: 'month', d: U(now.getFullYear(), now.getMonth() + 1, now.getDate()) };
+    if (m[1] === 'eventedit') return { type: 'eventedit', d: U(2026, 11, 19) };
+    return { type: m[1] || 'month', d: m[2] ? U(+m[2], +m[3], +m[4]) : U(now.getFullYear(), now.getMonth() + 1, now.getDate()) };
+  }
+  const go = (type, d) => { history.pushState(null, '', '/calendar/u/0/r/' + type + '/' + d.getUTCFullYear() + '/' + (d.getUTCMonth() + 1) + '/' + d.getUTCDate()); render(); };
+  function render() {
+    const r = route(), main = document.getElementById('main'), d = r.d;
+    main.textContent = '';
+    document.getElementById('viewsel').value = r.type;
+    const y = d.getUTCFullYear(), mo = d.getUTCMonth() + 1;
+    const today = iso(new Date(Date.UTC(new Date().getFullYear(), new Date().getMonth(), new Date().getDate())));
+    if (r.type === 'eventedit') {
+      document.getElementById('title').textContent = '';
+      main.innerHTML = '<div class="edit"><h3>Edit event</h3><input id="start" aria-label="Start date" value="Nov 19, 2026"> <input aria-label="Start time" value="10:00am" style="width:70px"> to <input aria-label="End time" value="11:00am" style="width:70px"> <input id="end" aria-label="End date" value="Nov 19, 2026"></div>';
+      // Like Google's own date popup (owner's screenshots of 2026-11-21): the first click on a date field (its focus) opens a Gregorian month with week numbers
+      // under it, before our script has seen the field; a press inside the popup keeps the focus in the field; it closes on blur.
+      for (const f of main.querySelectorAll('#start, #end')) {
+        f.addEventListener('focus', () => {
+          document.querySelectorAll('.gpop').forEach((x) => x.parentNode.removeChild(x));
+          const pop = document.createElement('div'); pop.className = 'gpop';
+          const r = f.getBoundingClientRect();
+          pop.style.cssText = 'position:fixed;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3);border-radius:8px;padding:8px;width:270px;z-index:50;left:' + r.left + 'px;top:' + (r.bottom + 4) + 'px';
+          let h = '<div style="display:flex;justify-content:space-between"><b>November 2026</b><span>‹ ›</span></div><table><tr><th></th><th>S</th><th>S</th><th>M</th><th>T</th><th>W</th><th>T</th><th>F</th></tr>';
+          let d = new Date(Date.UTC(2026, 9, 31));
+          for (let w = 0; w < 6; w++) { h += '<tr><td>' + (45 + w) + '</td>'; for (let k = 0; k < 7; k++) { h += '<td>' + d.getUTCDate() + '</td>'; d = new Date(d.getTime() + 864e5); } h += '</tr>'; }
+          pop.innerHTML = h + '</table>';
+          pop.addEventListener('mousedown', (e) => e.preventDefault());
+          document.body.appendChild(pop);
+          f.addEventListener('blur', () => setTimeout(() => { if (pop.parentNode) pop.parentNode.removeChild(pop); }, 200), { once: true });
+        });
+      }
+      // Like Google's event dialog: a press outside it and outside its date popup closes it (owner's report of 2026-11-21: our picker's arrows made it vanish).
+      if (!window.__mockOutside) {
+        window.__mockOutside = true;
+        document.addEventListener('mousedown', (e) => {
+          const ed = document.querySelector('.edit');
+          if (ed && !ed.contains(e.target) && !e.target.closest('.gpop')) { ed.style.display = 'none'; window.__mockClosed = (window.__mockClosed || 0) + 1; }
+        }, true);
+      }
+      const s = main.querySelector('#start');
+      s.addEventListener('keydown', (e) => { if (e.key === 'Enter') { const t = Date.parse(s.value + ' UTC'); if (!isNaN(t)) { const x = new Date(t); s.value = MS[x.getUTCMonth()] + ' ' + x.getUTCDate() + ', ' + x.getUTCFullYear(); } } });
+      return;
+    }
+    if (r.type === 'month') {
+      document.getElementById('title').textContent = MN[mo - 1] + ' ' + y;
+      const first = U(y, mo, 1);
+      const lead = (first.getUTCDay() + 1) % 7; // weeks start on Saturday
+      const start = new Date(first - lead * 864e5);
+      const weeks = Math.ceil((lead + new Date(Date.UTC(y, mo, 0)).getUTCDate()) / 7);
+      const grid = document.createElement('div'); grid.className = 'mgrid'; grid.setAttribute('role', 'grid');
+      for (let i = 0; i < weeks * 7; i++) {
+        const c = new Date(+start + i * 864e5), cy = c.getUTCFullYear(), cm = c.getUTCMonth() + 1, cd = c.getUTCDate();
+        const cell = document.createElement('div');
+        cell.className = 'mcell' + (iso(c) === today ? ' today' : '');
+        cell.setAttribute('role', 'gridcell'); cell.setAttribute('data-datekey', key(cy, cm, cd));
+        cell.setAttribute('aria-label', WD[c.getUTCDay()] + ', ' + MN[cm - 1] + ' ' + cd + ', ' + cy);
+        cell.innerHTML = '<h2><span class="dn">' + (cd === 1 ? MS[cm - 1] + ' ' + cd : cd) + '</span></h2>';
+        for (const ev of EVENTS[iso(c)] || []) { const ch = document.createElement('div'); ch.className = 'chip'; ch.setAttribute('data-eventid', 'ev' + Math.random().toString(36).slice(2)); ch.textContent = ev; ch.onclick = () => openDialog(c, ev); cell.append(ch); }
+        grid.append(cell);
+      }
+      main.append(grid);
+    } else {
+      const days = r.type === 'day' ? 1 : 7;
+      const lead = r.type === 'day' ? 0 : (d.getUTCDay() + 1) % 7;
+      const start = new Date(+d - lead * 864e5), end = new Date(+start + (days - 1) * 864e5);
+      document.getElementById('title').textContent = days === 1 ? MN[mo - 1] + ' ' + d.getUTCDate() + ', ' + y : start.getUTCMonth() === end.getUTCMonth() ? MN[start.getUTCMonth()] + ' ' + end.getUTCFullYear() : MS[start.getUTCMonth()] + ' – ' + MS[end.getUTCMonth()] + ' ' + end.getUTCFullYear();
+      const wk = document.createElement('div'); wk.className = 'wk'; wk.style.gridTemplateColumns = 'repeat(' + days + ', 1fr)';
+      for (let i = 0; i < days; i++) {
+        const c = new Date(+start + i * 864e5);
+        const h = document.createElement('div'); h.className = 'wk-h' + (iso(c) === today ? ' today' : ''); h.setAttribute('role', 'columnheader');
+        // Google's «Alternate calendar: Persian» adds the Persian day under the Gregorian one.
+        h.innerHTML = '<div class="wd">' + WD[c.getUTCDay()].toUpperCase() + '</div><h2><button class="dn" data-datekey="' + key(c.getUTCFullYear(), c.getUTCMonth() + 1, c.getUTCDate()) + '"><div class="g">' + c.getUTCDate() + '</div><div class="alt">' + PD.format(c) + '</div></button></h2>';
+        wk.append(h);
+      }
+      for (let i = 0; i < days; i++) { const col = document.createElement('div'); col.className = 'wk-col'; col.setAttribute('role', 'gridcell'); col.textContent = i === 0 ? '9 AM' : ''; wk.append(col); }
+      const gut = document.createElement('div'); gut.className = 'gut'; gut.textContent = 'هجری'; main.append(gut);
+      main.append(wk);
+    }
+    // Mini calendar in the side bar, Google-style (Sunday first, Gregorian).
+    document.getElementById('altsub').textContent = PM.format(d);
+    const mini = document.getElementById('mini'); mini.textContent = '';
+    document.getElementById('mini-title').textContent = MN[mo - 1] + ' ' + y;
+    const f = U(y, mo, 1), ms = new Date(f - f.getUTCDay() * 864e5);
+    let tr = null;
+    for (let i = 0; i < 42; i++) {
+      const c = new Date(+ms + i * 864e5);
+      if (i % 7 === 0) { tr = document.createElement('tr'); mini.append(tr); const t = new Date(+c + 4 * 864e5), y0 = U(t.getUTCFullYear(), 1, 1); const w = document.createElement('td'); w.className = 'wn'; w.textContent = Math.ceil(((t - y0) / 864e5 + 1) / 7); tr.append(w); }
+      const td = document.createElement('td'); td.innerHTML = '<span>' + c.getUTCDate() + '</span>'; tr.append(td);
+    }
+  }
+  function openDialog(c, ev) {
+    document.querySelector('[role="dialog"]')?.remove();
+    const dlg = document.createElement('div'); dlg.setAttribute('role', 'dialog');
+    dlg.innerHTML = '<div class="row" style="font-size:20px">' + ev + '</div><div class="row"><span>' + ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][c.getUTCDay()] + ', ' + MN[c.getUTCMonth()] + ' ' + c.getUTCDate() + '</span> ⋅ 10:00 – 11:00am</div><div class="row">Reminder: 10 minutes before</div><div class="row">Created Nov 15, 2026 by the organiser</div><button onclick="this.parentNode.remove()">Close</button>';
+    document.body.append(dlg);
+  }
+  window.addEventListener('popstate', render);
+  document.getElementById('viewsel').onchange = (e) => go(e.target.value, route().d);
+  document.getElementById('today').onclick = () => { const n = new Date(); go(route().type, U(n.getFullYear(), n.getMonth() + 1, n.getDate())); };
+  const step = (k) => { const r = route(), d = r.d; if (r.type === 'month') go('month', U(d.getUTCFullYear(), d.getUTCMonth() + 1 + k, 1)); else go(r.type, new Date(+d + k * (r.type === 'day' ? 1 : 7) * 864e5)); };
+  document.getElementById('prev').onclick = () => step(-1);
+  document.getElementById('next').onclick = () => step(1);
+  render();
+
+  // A stand-in for the chrome.* APIs the content script uses.
+  const store = {};
+  window.chrome = { runtime: { getManifest: () => ({ version: 'mock' }), onMessage: { addListener() {} } },
+    storage: { local: { get: (d, cb) => cb(Object.assign({}, d, store)), set: (o) => Object.assign(store, o) }, onChanged: { addListener() {} } } };
+</script>
+<script src="/extension/lib/jalali.js"></script>
+<script src="/extension/lib/holidays.js"></script>
+<script src="/extension/lib/parse.js"></script>
+<script src="/extension/lib/hijri.js"></script>
+<script src="/extension/content.js"></script>
+<script src="/extension/diag.js"></script>
+</body>
+</html>

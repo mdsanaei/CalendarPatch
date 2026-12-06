@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>CalendarPatch</title>
+<style>
+  body { margin: 0; width: 300px; font: 13px Vazirmatn, "Segoe UI", Tahoma, sans-serif; background: #fff; color: #202124; }
+  @media (prefers-color-scheme: dark) { body { background: #2d2e31; color: #e8eaed; } }
+  main { padding: 12px 14px; }
+  h1 { font-size: 14px; margin: 0 0 10px; }
+  label { display: flex; gap: 8px; align-items: center; margin: 6px 0; cursor: pointer; }
+  .row { display: flex; gap: 10px; align-items: center; margin: 6px 0; }
+  label.inline { display: inline-flex; margin: 0; gap: 4px; }
+  h2 { font-size: 12px; margin: 14px 0 6px; opacity: .7; font-weight: 600; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { padding: 2px 0; }
+  .ok::before { content: "✓ "; color: #188038; }
+  .no::before { content: "✗ "; color: #d93025; }
+  .keys { opacity: .8; font-size: 12px; line-height: 1.8; }
+  kbd { font: 11px Consolas, monospace; border: 1px solid rgba(127,127,127,.5); border-radius: 4px; padding: 0 4px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>تقویم شمسی برای Google Calendar</h1>
+  <div class="row">تقویم اصلی:
+    <label class="inline"><input type="radio" name="mode" value="jalali"> شمسی</label>
+    <label class="inline"><input type="radio" name="mode" value="hijri"> قمری</label>
+    <label class="inline"><input type="radio" name="mode" value="gregorian"> میلادی</label>
+  </div>
+  <label><input type="checkbox" id="tintOther"> کم‌رنگ کردن روزهای ماه دیگر در نمای ماه</label>
+  <h2>میان‌برها</h2>
+  <div class="keys">
+    ماه بعد و قبل در تقویم اصلی: <kbd>Alt+→</kbd> <kbd>Alt+←</kbd><br>
+    رفتن به تاریخ شمسی: <kbd>Alt+G</kbd><br>
+    رویداد سریع: <kbd>Alt+N</kbd><br>
+    فایل عیب‌یابی (بی‌محتوا): <kbd>Alt+Shift+D</kbd>
+  </div>
+  <h2>وضعیت در این صفحه</h2>
+  <ul id="status"><li>صفحهٔ Google Calendar باز نیست.</li></ul>
+</main>
+<script src="popup.js"></script>
+</body>
+</html>

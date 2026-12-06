@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "CalendarPatch",
+  "version": "0.5.3",
+  "description": "Personal patch: makes the Jalali (Solar Hijri) calendar the main calendar of Google Calendar on the web.",
+  "permissions": ["storage"],
+  "action": { "default_popup": "popup.html", "default_title": "CalendarPatch" },
+  "content_scripts": [
+    {
+      "matches": ["https://calendar.google.com/*"],
+      "js": ["lib/jalali.js", "lib/holidays.js", "lib/parse.js", "lib/hijri.js", "content.js", "diag.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}
