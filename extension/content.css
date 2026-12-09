@@ -83,11 +83,13 @@ button.cp-fri, button.cp-hol, [role="button"].cp-fri, [role="button"].cp-hol { b
 
 /* 6. Jalali notes in the event window and the editor. */
 .cp-jnote { color: var(--cp-accent); font-size: .92em; white-space: nowrap; unicode-bidi: isolate; }
-/* The main calendar's date first, the two others in brackets. */
-.cp-gwrap { unicode-bidi: isolate; }
+/* The main calendar's date on top, the two others small beneath it, so the wrapper is no wider than the longest of the three. Its baseline is the first
+   line's, so the main date stays level with the text beside it («–», «Add time»). */
+.cp-gwrap { unicode-bidi: isolate; display: inline-flex; flex-direction: column; align-items: flex-start; vertical-align: baseline; }
+.cp-gwrap > * { white-space: nowrap; }
 .cp-jt, .cp-ht { unicode-bidi: isolate; color: inherit; }
 .cp-ui.cp-first { font-weight: 500; }
-.cp-second { opacity: .8; }
+.cp-gwrap > .cp-second { font-size: .78em; line-height: 1.3; opacity: .75; font-weight: 400; }
 .cp-pickbtn { font: 12px Vazirmatn, "Segoe UI", Tahoma, sans-serif; margin-inline-start: 6px; padding: 3px 8px; border: 1px solid var(--cp-line); border-radius: 12px; background: transparent; color: var(--cp-accent); cursor: pointer; white-space: nowrap; vertical-align: middle; }
 .cp-pickbtn:hover { background: rgba(26,115,232,.1); }
 .cp-popover { position: fixed; z-index: 2147483000; width: 240px; background: var(--cp-bg); color: var(--cp-fg); border-radius: 10px; box-shadow: 0 4px 20px rgba(0,0,0,.28); }

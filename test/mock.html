@@ -41,6 +41,9 @@
   .wk-col { height: 500px; border-inline-end: 1px solid #dadce0; }
   [role="dialog"] { position: fixed; top: 120px; left: 40%; width: 420px; background: #fff; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.3); padding: 16px 20px; }
   [role="dialog"] .row { margin: 6px 0; }
+  /* Google's quick-create box for a new all-day event grows to fit its widest line (owner's screenshot of 2026-12-09). */
+  [role="dialog"].qc { width: auto; min-width: 420px; max-width: 95vw; }
+  .qc .when { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
   .edit { padding: 24px; }
   .edit input { font-size: 14px; padding: 6px 8px; width: 130px; }
 </style>
@@ -132,6 +135,7 @@
         cell.setAttribute('role', 'gridcell'); cell.setAttribute('data-datekey', key(cy, cm, cd));
         cell.setAttribute('aria-label', WD[c.getUTCDay()] + ', ' + MN[cm - 1] + ' ' + cd + ', ' + cy);
         cell.innerHTML = '<h2><span class="dn">' + (cd === 1 ? MS[cm - 1] + ' ' + cd : cd) + '</span></h2>';
+        cell.addEventListener('click', (e) => { if (e.target === cell) openQuick(c); });
         for (const ev of EVENTS[iso(c)] || []) { const ch = document.createElement('div'); ch.className = 'chip'; ch.setAttribute('data-eventid', 'ev' + Math.random().toString(36).slice(2)); ch.textContent = ev; ch.onclick = () => openDialog(c, ev); cell.append(ch); }
         grid.append(cell);
       }
@@ -164,6 +168,14 @@
       if (i % 7 === 0) { tr = document.createElement('tr'); mini.append(tr); const t = new Date(+c + 4 * 864e5), y0 = U(t.getUTCFullYear(), 1, 1); const w = document.createElement('td'); w.className = 'wn'; w.textContent = Math.ceil(((t - y0) / 864e5 + 1) / 7); tr.append(w); }
       const td = document.createElement('td'); td.innerHTML = '<span>' + c.getUTCDate() + '</span>'; tr.append(td);
     }
+  }
+  // A new all-day event, as in the owner's screenshot of 2026-12-09: the start and the end date as two text nodes with «–» between, then «Add time».
+  function openQuick(c) {
+    document.querySelector('[role="dialog"]')?.remove();
+    const dlg = document.createElement('div'); dlg.setAttribute('role', 'dialog'); dlg.className = 'qc';
+    const day = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][c.getUTCDay()] + ', ' + MN[c.getUTCMonth()] + ' ' + c.getUTCDate();
+    dlg.innerHTML = '<div class="row" style="font-size:20px">Add title and time</div><div class="row when"><div><span class="qd">' + day + '</span> – <span class="qd">' + day + '</span><div style="font-size:12px">Does not repeat</div></div><button>Add time</button></div><div class="row">Add guests</div><button onclick="this.parentNode.remove()">Close</button>';
+    document.body.append(dlg);
   }
   function openDialog(c, ev) {
     document.querySelector('[role="dialog"]')?.remove();

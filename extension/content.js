@@ -547,8 +547,10 @@
     const ht = el('span', { class: 'cp-ui cp-ht', dir: 'rtl', text: hijriText(found) });
     const order = cal === 'hijri' ? [ht, gtext, jt] : cal === 'gregorian' ? [gtext, jt, ht] : [jt, gtext, ht];
     order.forEach((x, k) => { x.classList.toggle('cp-first', k === 0); x.classList.toggle('cp-second', k > 0); });
+    // Stacked, not in one line: the main date, then the two others small beneath it (0.6.1). In one line a start and an end date made Google's
+    // quick-create box about twice its width (owner's screenshot of 2026-12-09), since the box grows to fit its widest line.
     w.textContent = '';
-    w.append(order[0], ' (', order[1], ' · ', order[2], ')');
+    w.append(order[0], order[1], order[2]);
     w.setAttribute('data-cp-mode', cal);
   }
   // Weekday names of the page language («Sunday», «Sun», «یکشنبه»), which may stand beside the date without making the text more than a date.
