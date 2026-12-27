@@ -319,8 +319,9 @@
     return best;
   }
 
-  // Google's title text stays where it is. Before it goes the main calendar's title, large (none in Gregorian mode, where Google's own is the main one);
-  // after it the other calendars, small.
+  // Google's title text stays where it is. In Jalali and lunar modes the main calendar's title goes before it, large, and Google's own text is shrunk to
+  // nothing, with no other calendar beside it: the owner found the small «December 2026  ۲۵ جمادی‌الثانی تا ۱ رجب ۱۴۴۸» unneeded (2026-12-09), since the
+  // switch beside the title already shows today in all three. In Gregorian mode Google's title stays the main one and the two others follow it, small.
   let titleEl = null;
   function paintTitle(days, kind) {
     const t = findTitle();
@@ -329,7 +330,7 @@
     if (!t) return;
     const x = titleTexts(days, kind), cal = mode();
     const before = cal === 'gregorian' ? '' : x[cal];
-    const after = cal === 'jalali' ? x.hijri : cal === 'hijri' ? x.jalali : x.jalali + '  ·  ' + x.hijri;
+    const after = cal === 'gregorian' ? x.jalali + '  ·  ' + x.hijri : '';
     t.classList.add('cp-title');
     hideAlternateTitle(t);
     if (t.getAttribute('data-cp-a') !== before) t.setAttribute('data-cp-a', before);

@@ -24,9 +24,11 @@ html.cp-m-jalali .cp-wd, html.cp-m-hijri .cp-wd { font-size: 0 !important; lette
 html.cp-m-jalali .cp-wd::before, html.cp-m-hijri .cp-wd::before { content: attr(data-cp-wd); font-family: Vazirmatn, "Segoe UI", Tahoma, sans-serif; font-size: 12px; font-weight: 500; letter-spacing: normal; text-transform: none; direction: rtl; unicode-bidi: isolate; }
 html.cp-m-jalali .cp-wd-fri::before, html.cp-m-hijri .cp-wd-fri::before { color: #d93025; }
 
-/* 1. Title: the main calendar's title large before Google's own (none in Gregorian mode), the other calendars small after it. */
+/* 1. Title: in Jalali and lunar modes only the main calendar's title, large; Google's own text is still there, at size 0, so screen readers and Google keep it.
+   In Gregorian mode Google's title with the two other calendars small after it. */
 .cp-title { white-space: nowrap !important; }
-html.cp-m-jalali .cp-title, html.cp-m-hijri .cp-title { font-size: 12px !important; }
+html.cp-m-jalali .cp-title, html.cp-m-hijri .cp-title { font-size: 0 !important; }
+html.cp-m-jalali .cp-title::after, html.cp-m-hijri .cp-title::after { content: none; }
 .cp-title::before, .cp-title::after { font-family: Vazirmatn, "Segoe UI", Tahoma, sans-serif; direction: rtl; unicode-bidi: isolate; color: inherit; margin: 0 10px; }
 .cp-title::before { content: attr(data-cp-a); font-size: 22px; }
 .cp-title::after { content: attr(data-cp-b); font-size: 12px; opacity: .8; }
